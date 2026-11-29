@@ -11,14 +11,16 @@ await stat(join(input, 'index.html'));
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(input, output, { recursive: true });
+// Never serve the obsolete edition’s previews from the historical source tree.
+await rm(join(output,'assets','previews'),{recursive:true,force:true});
 
-// Public-only preview files from the 496-page October 2026 edition.
+// Public-only preview files from the 506-page edition updated November 29, 2026.
 // Stored in split Git blobs because of upload limits. The paid book stays private.
 const bundleDir = join(root, '_asset_payload');
 const chunks = (await readdir(bundleDir)).filter(name => /^chunk-\d{2}\.bin$/.test(name)).sort();
-if (chunks.length !== 18) throw new Error(`Expected 18 media chunks, found ${chunks.length}`);
+if (chunks.length !== 34) throw new Error(`Expected 34 media chunks, found ${chunks.length}`);
 const archive = Buffer.concat(await Promise.all(chunks.map(name => readFile(join(bundleDir, name)))));
-const expectedHash = 'c1f96a0ec9f149c55afd21fe6167afce8e5d6b75e4d1ed266a5cd58cce12f521';
+const expectedHash = 'f9ca9df42d5385c6162af2b79d87b5e008e212926ae82aa3219128a40de7d724';
 const actualHash = createHash('sha256').update(archive).digest('hex');
 if (actualHash !== expectedHash) throw new Error(`Media archive hash mismatch: ${actualHash}`);
 const eocd = archive.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
@@ -51,5 +53,5 @@ for (let i = 0; i < count; i++) {
   await writeFile(destination, bytes);
   deployedAssets++;
 }
-if (deployedAssets < 30) throw new Error(`Media bundle incomplete: ${deployedAssets} assets`);
+if (deployedAssets !== 30) throw new Error(`Media bundle incomplete: ${deployedAssets} assets`);
 console.log(`Balisha: published ${deployedAssets} verified 2026 media assets to dist/`);

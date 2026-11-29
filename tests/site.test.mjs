@@ -35,14 +35,7 @@ test('only the product homepage is in the current sitemap', async () => {
   assert.doesNotMatch(sitemap, /\/temy\//);
 });
 
-test('checkout is transparent and unavailable until secure provider is configured', async () => {
-  const html = await main();
-  const js = await read('assets/landing.js');
-  assert.match(html, /Продажи скоро откроются/);
-  assert.match(html, /платёжные данные не запрашиваются/);
-  assert.match(js, /checkout-dialog/);
-  assert.match(js, /showModal/);
-});
+test('purchase uses the authorized product URL without a fake checkout',async()=>{const html=await main();assert.ok(html.includes('https://app.lava.top/products/07e08cba-1fbc-4d39-80d4-fadc502742d5'));assert.doesNotMatch(html,/Продажи скоро откроются|Оплата пока недоступна/);assert.match(html,/Итоговая цена/);});
 
 test('draft pages send noindex on production, and preview domain stays noindex', async () => {
   const next = async () => new Response('ok', { headers: { 'content-type': 'text/html' }});

@@ -1,4 +1,4 @@
-import {offerState,formatPrice,formatCountdown} from './commerce.js?v=20261126-6';
+import {offerState,formatPrice,formatCountdown} from './commerce.js?v=20261129-506';
 (() => {
 'use strict';
 const scenarios = {
@@ -30,20 +30,18 @@ const scrollToIndex=(i)=>{const n=(i+cards.length)%cards.length;cards[n].scrollI
 document.querySelector('[data-gallery-prev]').addEventListener('click',()=>scrollToIndex(pageIndex()-1));
 document.querySelector('[data-gallery-next]').addEventListener('click',()=>scrollToIndex(pageIndex()+1));
 let scrollPending=false;track.addEventListener('scroll',()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(()=>{scrollPending=false;updateStatus();});},{passive:true});
-function showPage(n){selected=(n+cards.length)%cards.length;const card=cards[selected];const p=card.dataset.page;large.src=`/assets/previews/page-${p}-full.webp`;large.alt=`Страница ${p}: ${card.dataset.label}`;largeTitle.textContent=`${card.dataset.label} · стр. ${p}`;if(!lightbox.open)lightbox.showModal();}
+function showPage(n){selected=(n+cards.length)%cards.length;const card=cards[selected];const p=card.dataset.page;large.src=`/assets/previews/page-${p}-full.webp?v=20261129-506`;large.alt=`Страница ${p}: ${card.dataset.label}`;largeTitle.textContent=`${card.dataset.label} · стр. ${p}`;if(!lightbox.open)lightbox.showModal();}
 cards.forEach((c,i)=>c.addEventListener('click',()=>{showPage(i);track?.dispatchEvent(new Event('gallery-view'));}));
 document.querySelector('[data-lightbox-prev]').addEventListener('click',()=>showPage(selected-1));
 document.querySelector('[data-lightbox-next]').addEventListener('click',()=>showPage(selected+1));
 document.querySelector('[data-lightbox-close]').addEventListener('click',()=>lightbox.close());
 lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close()});
 lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();showPage(selected-1)}if(e.key==='ArrowRight'){e.preventDefault();showPage(selected+1)}});
-const modal=document.getElementById('checkout-dialog');
-let commerceCache=null, promoInterval=null;
-
+let promoInterval=null;
 const loadCommerce=async()=>{
   try{
-    const response=await fetch('/config/commerce.json?v=20261126-6',{cache:'no-store'});
-    if(response.ok){commerceCache=await response.json();return commerceCache;}
+    const response=await fetch('/config/commerce.json?v=20261129-506',{cache:'no-store'});
+    if(response.ok)return await response.json();
   }catch(_error){}
   return null;
 };
@@ -51,30 +49,21 @@ function setOfferText(selector,value){document.querySelectorAll(selector).forEac
 function setOfferHidden(selector,hidden){document.querySelectorAll(selector).forEach(el=>{el.hidden=hidden;});}
 function showVerifiedPromotion(cfg){
   const state=offerState(cfg,Date.now());
-  const active=state.phase==='scheduled-price'||state.phase==='live-promo';
-  const expired=state.phase==='scheduled-ended'||state.phase==='live-ended';
-  setOfferText('[data-offer-status]',state.phase==='live-promo'?'Цена по акции':'Стоимость комплекта');
+  const active=state.phase==='live-promo';
+  const ended=state.phase==='live-ended';
+  setOfferText('[data-offer-status]',active?'Цена до повышения':ended?'Плановая цена после повышения':'Стоимость комплекта');
   setOfferText('[data-offer-price]',formatPrice(state.price));
-  setOfferHidden('[data-offer-next]',state.nextPrice===null);
-  setOfferText('[data-offer-next]',state.nextPrice===null?'':'Следующая цена: '+formatPrice(state.nextPrice));
+  setOfferHidden('[data-offer-next]',!active||state.nextPrice===null);
+  setOfferText('[data-offer-next]',active?'После повышения: '+formatPrice(state.nextPrice):'');
   setOfferHidden('[data-offer-countdown]',!active);
-  setOfferText('[data-offer-countdown-label]',state.phase==='live-promo'?'До конца акции':'До изменения цены');
+  setOfferText('[data-offer-countdown-label]','До повышения цены');
   setOfferText('[data-offer-time]',formatCountdown(state.remaining));
-  setOfferText('[data-offer-deadline]',state.end?new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow',timeZoneName:'short'}).format(state.end):'');
-  setOfferHidden('[data-offer-note]',!state.preview);
-  const legal=document.querySelector('.buy-legal');if(legal)legal.textContent=state.preview?'Пока оплата не подключена, ваши платёжные данные не запрашиваются.':'Оплата и выдача комплекта — через Lava.top.';
-  const explain=document.querySelector('.buy-explain');if(explain&&!state.preview)explain.textContent='Откройте оплату через Lava.top или сначала ознакомьтесь с бесплатным фрагментом.';
+  setOfferText('[data-offer-deadline]',active?new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow',timeZoneName:'short'}).format(state.end):'');
+  setOfferText('[data-offer-note]',ended?'Срок предложения завершён. Проверьте актуальную цену на Lava.top.':'Итоговая цена и оплата — на Lava.top.');
   if(!active&&promoInterval!==null){clearInterval(promoInterval);promoInterval=null;}
   return state;
 }
 loadCommerce().then(cfg=>{const state=showVerifiedPromotion(cfg);if(state.remaining>0)promoInterval=setInterval(()=>showVerifiedPromotion(cfg),1000);});
-document.querySelectorAll('.checkout-trigger').forEach(btn=>btn.addEventListener('click',async()=>{
-  const cfg=await loadCommerce(),state=showVerifiedPromotion(cfg);
-  if(state.url){window.location.assign(state.url);return;}
-  modal.showModal();
-}));
-document.querySelector('[data-checkout-close]').addEventListener('click',()=>modal.close());
-modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 // Analytics events are emitted only on actual user actions. A checkout intent never means a sale.
 function emitAnalytics(name,extra={}){window.dispatchEvent(new CustomEvent('balisha:analytics',{detail:{name,...extra}}));if(typeof window.balishaTrack==='function')window.balishaTrack(name,extra);}
 document.querySelectorAll('[data-track]').forEach(el=>el.addEventListener('click',()=>emitAnalytics(el.dataset.track)));
