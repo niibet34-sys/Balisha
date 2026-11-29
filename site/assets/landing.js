@@ -1,6 +1,33 @@
 import {offerState,formatPrice,formatCountdown} from './commerce.js?v=20261129-506';
 (() => {
 'use strict';
+let promoInterval=null;
+const loadCommerce=async()=>{
+  try{
+    const response=await fetch('/config/commerce.json?v=20261129-506',{cache:'no-store'});
+    if(response.ok)return await response.json();
+  }catch(_error){}
+  return null;
+};
+function setOfferText(selector,value){document.querySelectorAll(selector).forEach(el=>{el.textContent=value;});}
+function setOfferHidden(selector,hidden){document.querySelectorAll(selector).forEach(el=>{el.hidden=hidden;});}
+function showVerifiedPromotion(cfg){
+  const state=offerState(cfg,Date.now());
+  const active=state.phase==='live-promo';
+  const ended=state.phase==='live-ended';
+  setOfferText('[data-offer-status]',active?'Цена до повышения':ended?'Плановая цена после повышения':'Стоимость комплекта');
+  setOfferText('[data-offer-price]',formatPrice(state.price));
+  setOfferHidden('[data-offer-next]',!active||state.nextPrice===null);
+  setOfferText('[data-offer-next]',active?'После повышения: '+formatPrice(state.nextPrice):'');
+  setOfferHidden('[data-offer-countdown]',!active);
+  setOfferText('[data-offer-countdown-label]','До повышения цены');
+  setOfferText('[data-offer-time]',formatCountdown(state.remaining));
+  setOfferText('[data-offer-note]',ended?'Срок предложения завершён. Проверьте актуальную цену на Lava.top.':'Итоговая цена и оплата — на Lava.top.');
+  if(!active&&promoInterval!==null){clearInterval(promoInterval);promoInterval=null;}
+  return state;
+}
+loadCommerce().then(cfg=>{const state=showVerifiedPromotion(cfg);if(state.remaining>0)promoInterval=setInterval(()=>showVerifiedPromotion(cfg),1000);});
+
 const scenarios = {
  family: {
   question:'Мы живём в Убуде с ребёнком 5 лет, без байка. Куда завтра съездить без долгих переездов?',
@@ -37,33 +64,6 @@ document.querySelector('[data-lightbox-next]').addEventListener('click',()=>show
 document.querySelector('[data-lightbox-close]').addEventListener('click',()=>lightbox.close());
 lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close()});
 lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();showPage(selected-1)}if(e.key==='ArrowRight'){e.preventDefault();showPage(selected+1)}});
-let promoInterval=null;
-const loadCommerce=async()=>{
-  try{
-    const response=await fetch('/config/commerce.json?v=20261129-506',{cache:'no-store'});
-    if(response.ok)return await response.json();
-  }catch(_error){}
-  return null;
-};
-function setOfferText(selector,value){document.querySelectorAll(selector).forEach(el=>{el.textContent=value;});}
-function setOfferHidden(selector,hidden){document.querySelectorAll(selector).forEach(el=>{el.hidden=hidden;});}
-function showVerifiedPromotion(cfg){
-  const state=offerState(cfg,Date.now());
-  const active=state.phase==='live-promo';
-  const ended=state.phase==='live-ended';
-  setOfferText('[data-offer-status]',active?'Цена до повышения':ended?'Плановая цена после повышения':'Стоимость комплекта');
-  setOfferText('[data-offer-price]',formatPrice(state.price));
-  setOfferHidden('[data-offer-next]',!active||state.nextPrice===null);
-  setOfferText('[data-offer-next]',active?'После повышения: '+formatPrice(state.nextPrice):'');
-  setOfferHidden('[data-offer-countdown]',!active);
-  setOfferText('[data-offer-countdown-label]','До повышения цены');
-  setOfferText('[data-offer-time]',formatCountdown(state.remaining));
-  setOfferText('[data-offer-deadline]',active?new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow',timeZoneName:'short'}).format(state.end):'');
-  setOfferText('[data-offer-note]',ended?'Срок предложения завершён. Проверьте актуальную цену на Lava.top.':'Итоговая цена и оплата — на Lava.top.');
-  if(!active&&promoInterval!==null){clearInterval(promoInterval);promoInterval=null;}
-  return state;
-}
-loadCommerce().then(cfg=>{const state=showVerifiedPromotion(cfg);if(state.remaining>0)promoInterval=setInterval(()=>showVerifiedPromotion(cfg),1000);});
 // Analytics events are emitted only on actual user actions. A checkout intent never means a sale.
 function emitAnalytics(name,extra={}){window.dispatchEvent(new CustomEvent('balisha:analytics',{detail:{name,...extra}}));if(typeof window.balishaTrack==='function')window.balishaTrack(name,extra);}
 document.querySelectorAll('[data-track]').forEach(el=>el.addEventListener('click',()=>emitAnalytics(el.dataset.track)));

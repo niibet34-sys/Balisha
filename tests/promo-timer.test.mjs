@@ -7,6 +7,7 @@ const html=await readFile(new URL('../site/index.html',import.meta.url),'utf8');
 test('real purchase links and synchronized countdown on the first screen',()=>{
  assert.ok(html.indexOf('class="offer-strip"')<html.indexOf('class="hero shell"'));
  assert.equal((html.match(/data-offer-countdown hidden/g)||[]).length,2);
+ assert.doesNotMatch(html,/data-offer-deadline/);
  assert.equal((html.match(/data-track="checkout_intent"/g)||[]).length,4);
  assert.ok(html.includes(cfg.checkoutUrl));
  assert.doesNotMatch(html,/Оплата пока недоступна|Продажи скоро откроются|Демо: затем/);
