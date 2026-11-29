@@ -1,22 +1,16 @@
 {
-  "mode": "preview",
+  "mode": "live",
   "provider": "lava.top",
   "currency": "RUB",
-  "price": 2999,
-  "checkoutUrl": null,
-  "delivery": "pending_provider_setup",
+  "price": 2990,
+  "checkoutUrl": "https://app.lava.top/products/07e08cba-1fbc-4d39-80d4-fadc502742d5",
+  "delivery": "lava.top",
   "promotion": {
-    "enabled": false,
-    "price": 2999,
-    "endsAt": null,
-    "checkoutUrl": null,
-    "note": "Настроить фактическую цену и срок в Lava.top до начала продаж. Без подключённого checkout платежи не принимаются."
-  },
-  "regularPrice": 5490,
-  "priceSchedule": {
     "enabled": true,
-    "startPrice": 2999,
-    "afterPrice": 5490,
-    "endsAt": "2026-11-27T05:30:00+03:00"
-  }
+    "price": 2990,
+    "endsAt": "2026-11-30T09:00:00+03:00",
+    "checkoutUrl": "https://app.lava.top/products/07e08cba-1fbc-4d39-80d4-fadc502742d5",
+    "note": "Фиксированный срок, до которого продавец сохраняет цену 2990 ₽. После срока запланирована цена 5490 ₽; продавец меняет цену в Lava.top вручную. Итоговая цена определяется в карточке товара."
+  },
+  "regularPrice": 5490
 }

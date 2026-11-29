@@ -11,9 +11,9 @@ function safeCheckout(s){
 }
 function deadline(s){return typeof s==='string'&&/(?:Z|[+-]\d{2}:\d{2})$/.test(s)?Date.parse(s):NaN;}
 export function offerState(cfg,now=Date.now()){
-  const fallback={phase:'unavailable',price:2999,nextPrice:null,end:null,remaining:0,url:null,preview:true};
+  const fallback={phase:'unavailable',price:2990,nextPrice:null,end:null,remaining:0,url:null,preview:true};
   if(!cfg)return fallback;
-  const base=priceOk(cfg.price)?cfg.price:2999;
+  const base=priceOk(cfg.price)?cfg.price:2990;
   const regular=priceOk(cfg.regularPrice)?cfg.regularPrice:base;
   if(cfg.mode==='preview'){
     const end=deadline(cfg.priceSchedule?.endsAt);
