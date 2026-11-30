@@ -1,10 +1,10 @@
-import {offerState,formatPrice,formatCountdown} from './commerce.js?v=20261129-506';
+import {offerState,formatPrice,formatCountdown} from './commerce.js?v=20261130-cycle';
 (() => {
 'use strict';
 let promoInterval=null;
 const loadCommerce=async()=>{
   try{
-    const response=await fetch('/config/commerce.json?v=20261129-506',{cache:'no-store'});
+    const response=await fetch('/config/commerce.json?v=20261130-cycle',{cache:'no-store'});
     if(response.ok)return await response.json();
   }catch(_error){}
   return null;
@@ -13,16 +13,17 @@ function setOfferText(selector,value){document.querySelectorAll(selector).forEac
 function setOfferHidden(selector,hidden){document.querySelectorAll(selector).forEach(el=>{el.hidden=hidden;});}
 function showVerifiedPromotion(cfg){
   const state=offerState(cfg,Date.now());
-  const active=state.phase==='live-promo';
+  const recurring=state.phase==='live-cycle';
+  const active=state.phase==='live-promo'||recurring;
   const ended=state.phase==='live-ended';
-  setOfferText('[data-offer-status]',active?'Цена до повышения':ended?'Плановая цена после повышения':'Стоимость комплекта');
+  setOfferText('[data-offer-status]',recurring?'Цена сейчас':active?'Цена до повышения':ended?'Плановая цена после повышения':'Стоимость комплекта');
   setOfferText('[data-offer-price]',formatPrice(state.price));
   setOfferHidden('[data-offer-next]',!active||state.nextPrice===null);
-  setOfferText('[data-offer-next]',active?'После повышения: '+formatPrice(state.nextPrice):'');
+  setOfferText('[data-offer-next]',active&&state.nextPrice!==null?(recurring?'Плановая цена: ':'После повышения: ')+formatPrice(state.nextPrice):'');
   setOfferHidden('[data-offer-countdown]',!active);
-  setOfferText('[data-offer-countdown-label]','До повышения цены');
+  setOfferText('[data-offer-countdown-label]',recurring?'Текущий цикл предложения':'До повышения цены');
   setOfferText('[data-offer-time]',formatCountdown(state.remaining));
-  setOfferText('[data-offer-note]',ended?'Срок предложения завершён. Проверьте актуальную цену на Lava.top.':'Итоговая цена и оплата — на Lava.top.');
+  setOfferText('[data-offer-note]',recurring?'Отсчёт повторяется. Цена действует до её изменения продавцом. Итоговая цена — на Lava.top.':ended?'Срок предложения завершён. Проверьте актуальную цену на Lava.top.':'Итоговая цена и оплата — на Lava.top.');
   if(!active&&promoInterval!==null){clearInterval(promoInterval);promoInterval=null;}
   return state;
 }

@@ -26,7 +26,7 @@ test('home uses Balisha illustrations, shows 2990 rubles without fake urgency',a
   assert.equal((h.match(/<h1\b/g)||[]).length,1);
 });
 
-test('no fabricated personalized deadline, genuine offers require checkout and end date',async()=>{
+test('recurring public timer requires a valid checkout and does not imply a price change',async()=>{
   const cfg=JSON.parse(await read('config/commerce.json'));
   const js=await read('assets/landing.js');
   assert.equal(cfg.mode,'live');

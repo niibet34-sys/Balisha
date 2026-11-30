@@ -12,10 +12,12 @@ test('real purchase links and synchronized countdown on the first screen',()=>{
  assert.ok(html.includes(cfg.checkoutUrl));
  assert.doesNotMatch(html,/Оплата пока недоступна|Продажи скоро откроются|Демо: затем/);
 });
-test('fixed promotion shows 2990 then planned 5490 with the real product link; never resets',()=>{
- const end=Date.parse(cfg.promotion.endsAt),a=offerState(cfg,end-1001),b=offerState(cfg,end);
- assert.equal(a.price,2990);assert.equal(a.nextPrice,5490);assert.equal(a.remaining,1001);assert.equal(a.url,cfg.checkoutUrl);
- assert.equal(b.price,5490);assert.equal(b.remaining,0);assert.equal(b.url,cfg.checkoutUrl);assert.equal(offerState(cfg,end+5*864e5).price,5490);
- assert.equal(offerState({...cfg,checkoutUrl:null},end-1).url,null);
- assert.equal(formatCountdown(1001),'00:00:02');assert.equal(formatCountdown(90061000),'25:01:01');
+test('17-hour countdown repeats without changing the current price',()=>{
+ const anchor=Date.parse(cfg.promotion.cycleAnchor),period=17*3600000;
+ const a=offerState(cfg,anchor-1001),b=offerState(cfg,anchor),c=offerState(cfg,anchor+period-1000),d=offerState(cfg,anchor+period);
+ for(const s of [a,b,c,d,offerState(cfg,anchor+5*864e5)]){assert.equal(s.price,2990);assert.equal(s.nextPrice,5490);assert.equal(s.url,cfg.checkoutUrl);assert.equal(s.phase,'live-cycle');}
+ assert.equal(a.remaining,1001);assert.equal(b.remaining,period);assert.equal(c.remaining,1000);assert.equal(d.remaining,period);
+ assert.equal(offerState({...cfg,checkoutUrl:null},anchor-1).url,null);
+ assert.equal(formatCountdown(period),'17:00:00');assert.equal(formatCountdown(1001),'00:00:02');
+ assert.match(html,/Отсчёт повторяется/);assert.doesNotMatch(html,/До повышения цены/);
 });

@@ -26,7 +26,14 @@ export function offerState(cfg,now=Date.now()){
   if(cfg.mode!=='live')return fallback;
   const standardUrl=safeCheckout(cfg.checkoutUrl);
   if(cfg.promotion?.enabled===true){
-    const end=deadline(cfg.promotion.endsAt),promoUrl=safeCheckout(cfg.promotion.checkoutUrl);
+    const promoUrl=safeCheckout(cfg.promotion.checkoutUrl);
+    const anchor=deadline(cfg.promotion.cycleAnchor),period=cfg.promotion.cycleHours*3600000;
+    if(Number.isFinite(anchor)&&Number.isSafeInteger(period)&&period>0&&priceOk(cfg.promotion.price)&&standardUrl&&promoUrl){
+      const offset=((now-anchor)%period+period)%period;
+      const remaining=period-offset;
+      return {phase:'live-cycle',price:cfg.promotion.price,nextPrice:regular,end:now+remaining,remaining,url:promoUrl,preview:false};
+    }
+    const end=deadline(cfg.promotion.endsAt);
     if(!Number.isFinite(end)||!priceOk(cfg.promotion.price)||!standardUrl||!promoUrl)return {...fallback,price:base};
     const active=now<end;
     return {phase:active?'live-promo':'live-ended',price:active?cfg.promotion.price:regular,nextPrice:active?regular:null,end,remaining:Math.max(0,end-now),url:active?promoUrl:standardUrl,preview:false};
