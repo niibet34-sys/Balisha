@@ -19,11 +19,11 @@ function showVerifiedPromotion(cfg){
   setOfferText('[data-offer-status]',recurring?'Цена сейчас':active?'Цена до повышения':ended?'Плановая цена после повышения':'Стоимость комплекта');
   setOfferText('[data-offer-price]',formatPrice(state.price));
   setOfferHidden('[data-offer-next]',!active||state.nextPrice===null);
-  setOfferText('[data-offer-next]',active&&state.nextPrice!==null?(recurring?'Плановая цена: ':'После повышения: ')+formatPrice(state.nextPrice):'');
+  setOfferText('[data-offer-next]',active&&state.nextPrice!==null?(recurring?'Цена после повышения: ':'После повышения: ')+formatPrice(state.nextPrice):'');
   setOfferHidden('[data-offer-countdown]',!active);
-  setOfferText('[data-offer-countdown-label]',recurring?'Текущий цикл предложения':'До повышения цены');
+  setOfferText('[data-offer-countdown-label]',recurring?'Текущее предложение':'До повышения цены');
   setOfferText('[data-offer-time]',formatCountdown(state.remaining));
-  setOfferText('[data-offer-note]',recurring?'Отсчёт повторяется. Цена действует до её изменения продавцом. Итоговая цена — на Lava.top.':ended?'Срок предложения завершён. Проверьте актуальную цену на Lava.top.':'Итоговая цена и оплата — на Lava.top.');
+  setOfferText('[data-offer-note]',recurring?'Цена действует до её изменения продавцом. Итоговая цена — на Lava.top.':ended?'Срок предложения завершён. Проверьте актуальную цену на Lava.top.':'Итоговая цена и оплата — на Lava.top.');
   if(!active&&promoInterval!==null){clearInterval(promoInterval);promoInterval=null;}
   return state;
 }

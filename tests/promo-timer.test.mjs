@@ -19,5 +19,5 @@ test('17-hour countdown repeats without changing the current price',()=>{
  assert.equal(a.remaining,1001);assert.equal(b.remaining,period);assert.equal(c.remaining,1000);assert.equal(d.remaining,period);
  assert.equal(offerState({...cfg,checkoutUrl:null},anchor-1).url,null);
  assert.equal(formatCountdown(period),'17:00:00');assert.equal(formatCountdown(1001),'00:00:02');
- assert.match(html,/Отсчёт повторяется/);assert.doesNotMatch(html,/До повышения цены/);
+ assert.match(html,/Текущее предложение/);assert.match(html,/Цена после повышения: 5 490 ₽/);assert.doesNotMatch(html,/Отсчёт повторяется|Текущий цикл предложения|Плановая цена:/);assert.doesNotMatch(html,/До повышения цены/);
 });
